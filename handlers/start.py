@@ -520,16 +520,10 @@ async def select_language(callback: CallbackQuery):
     translations[lang]["change_language"] for lang in translations
 ]))
 async def change_language(message: Message):
-    lang = user_languages.get(message.from_user.id, "en")
-    if lang not in translations:
-        lang = "en"
-    texts = translations.get(lang, translations["en"])
-
     await message.answer(
-        texts["change_language"],
+        "Choose your language / Забони худро интихоб кунед:",
         reply_markup=language_keyboard
     )
-
 
 @router.callback_query(F.data.startswith("select_report_"))
 async def select_report(callback: CallbackQuery):
@@ -2049,7 +2043,15 @@ async def new_chat(message: Message, state: FSMContext):
 }
 
     await message.answer(messages.get(lang, messages["en"]))
-
+@router.message(F.text.in_([
+    texts["contact_support"]
+    for texts in translations.values()
+]))
+async def contact_support(message: Message):
+    for lang, texts in translations.items():
+        if message.text == texts["contact_support"]:
+            await message.answer(texts["contact_support_text"])
+            break
 
 @router.message(F.text)
 async def ai_default_chat(message: Message, state: FSMContext):
@@ -2314,12 +2316,3 @@ async def back_to_languages(callback: CallbackQuery):
     )
     await callback.answer()
 
-@router.message(F.text.in_([
-    texts["contact_support"]
-    for texts in translations.values()
-]))
-async def contact_support(message: Message):
-    for lang, texts in translations.items():
-        if message.text == texts["contact_support"]:
-            await message.answer(texts["contact_support_text"])
-            break
