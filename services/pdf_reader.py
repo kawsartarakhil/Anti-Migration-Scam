@@ -2,8 +2,10 @@ import pymupdf
 from PIL import Image
 import pytesseract
 from io import BytesIO
+import os
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+if os.name == "nt":
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 
 def extract_pdf_text(pdf_path):
